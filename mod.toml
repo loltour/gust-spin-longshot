@@ -14,7 +14,7 @@ multiplayer = "all"
 # What the mod does, a sentence or two: cards in the launcher and the mod index show it.
 description = "Spin attack as a gust of wind: Link moves fast with the stick while he does a magic spin."
 # Its listing (docs/modding/manifest.md#the-mods-listing): files inside the mod, which ship with it.
-# icon = "media/icon.png"                            # PNG or JPEG, square: 512x512 best, 256x256 at least
+icon = "media/icon.png"
 # images = ["media/cover.png", "media/shot-1.png"]   # at most 8, the first is the cover: 16:9, 1920x1080 best
 # longDescription = "DESCRIPTION.md"                 # Markdown, at most 64 KiB: the mod's page shows it
 
