@@ -9,3 +9,6 @@ types/mod.schema.json
 *.skeleton.gltf
 # mod asset extract's copies of the game's files to edit: the game's data, yours alone (docs/modding/files.md).
 extracted-assets/
+# Local dev files, not needed to install or play the mod.
+run.sh
+tsconfig.json
