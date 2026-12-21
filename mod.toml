@@ -1,0 +1,37 @@
+#:schema https://longshot.magicbean.dev/schemas/mod.schema.json
+id = "local/gust-spin"
+name = "Gust Spin"
+version = "0.1.0"
+api = "0.1"
+runtime = "js"
+entry = "src/main.ts"
+permissions = ["state.read", "state.write", "actors.read", "actors.write", "input.read"]
+requires = []
+# moves Link (state.write): every player in a room runs it
+multiplayer = "all"
+# What the mod does, a sentence or two: cards in the launcher and the mod index show it.
+description = "Spin attack as a gust of wind: Link moves fast with the stick while he does a magic spin."
+# Its listing (docs/modding/manifest.md#the-mods-listing): files inside the mod, which ship with it.
+# icon = "media/icon.png"                            # PNG or JPEG, square: 512x512 best, 256x256 at least
+# images = ["media/cover.png", "media/shot-1.png"]   # at most 8, the first is the cover: 16:9, 1920x1080 best
+# longDescription = "DESCRIPTION.md"                 # Markdown, at most 64 KiB: the mod's page shows it
+
+[[settings]]
+id = "enabled"
+type = "toggle"
+label = "Spin movement"
+default = true
+help = "Link moves with the left stick during a magic spin attack. Off: the spin is the game's own."
+
+# main.ts's DISTANCES has a number for each option
+[[settings]]
+id = "distance"
+type = "choice"
+label = "Spin distance"
+options = ["Normal", "+25%", "+50%", "+100%"]
+default = 0
+shownIf = "enabled"
+help = "How far a spin takes him. More distance makes him faster; the spin takes as long as before."
+
+[game]
+builds = ["*"]
