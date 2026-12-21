@@ -1,40 +1,50 @@
 # Gust Spin
 
-A Longshot script mod (`loltour/gust-spin`): Link moves fast with the left stick while he does a magic spin attack.
+**Turn Link's spin attack into a gust of wind.** Steer his magic spin with the left stick and he sweeps across the
+field, sword out, with dust and grit whirling up behind him.
+
+![Link crossing Hyrule Field in one spin attack](https://raw.githubusercontent.com/loltour/gust-spin-longshot/main/media/cover.png)
+
+## What it does
+
+- **Move while you spin.** In the normal game a spin attack roots Link to the spot. Now he starts with a burst of speed,
+  much faster than he runs, and eases off as the spin ends.
+- **You steer.** He goes where you point the left stick, and faces that way. Leave the stick alone and he spins on the
+  spot.
+- **It kicks up dust.** Dust and grit whirl round with his sword and hang in the air along his path.
+- **It respects the world.** Walls stop him and he follows slopes.
+
+## How to use it
+
+Do a spin attack and hold the left stick in the direction you want to go. Charge it fully to travel further.
+
+It works with **magic** spins, for both child and adult Link. Without the magic meter, or with no magic left, the spin is
+the game's own.
 
 ## Settings
 
-On the mod's page in the Mods tab:
+In the game's **Mods** tab, on Gust Spin's page:
 
-- `Spin movement`: on or off. Off, the spin is the game's own.
-- `Spin distance`: Normal, +25%, +50% or +100%. It scales his speed; the spin takes as long as before.
+| Setting | Options | |
+|---|---|---|
+| **Spin movement** | On / Off | Off gives you the game's own spin back |
+| **Spin distance** | Normal, +25%, +50%, +100% | How far a spin takes him; the spin takes as long as before |
 
-## How it works
+A spin on Normal covers about 4 metres, or 7 when fully charged.
 
-While Link's spin attack plays, the left stick moves him (a burst that eases to a cruise), along the camera's view,
-until his body stops turning (0.44 s, 0.72 s fully charged; the rest is recovery), and he faces that way. A spin
-without magic is left as the game has it. His own controls root him during the spin, so the mod moves him itself
-(`player.setPosition`). That move is not swept, so each step is checked with two rays first: one ahead at waist height
-for walls, one down for the ground. Tune the constants at the top of `src/main.ts`; `SPINS` has the game's names for
-the spin's body animations.
+## Install
 
-The spin also whirls up dust and grit, the way his sword turns; what he picks up stays behind him as he moves on.
-The mod draws them itself (`gfx.world`); their numbers are at the top of `src/wind.ts`.
+In the Longshot launcher, click **Add mods**, search for **Gust Spin** and click **Install**. The first time you play, the
+game asks for the mod's permissions: it reads your stick and what Link is doing, moves him, and draws the dust.
 
-## Files
+## Good to know
 
-- `src/main.ts`: the mod. The game compiles it as it loads it, and reloads it when a file changes.
-- `src/wind.ts`, `fx/`: the wind, and its dust sprite and grit model.
-- `mod.toml`: its id, version, permissions and settings (the game's manifest: docs/modding/manifest.md). Its first
-  line, `#:schema`, names the manifest's JSON Schema for your editor (Even Better TOML, taplo; `types/mod.schema.json`
-  is a copy of it).
-- `types/`: the API's types for your editor and TypeScript 7's `tsgo`, written by `Longshot.exe mod types`.
+- The dust looks the same everywhere: it doesn't change with the ground or the light.
+- In multiplayer, every player in the room runs the mod.
 
-`Longshot.exe mod check` checks it as the game would take it (`--types`: with tsgo too), and `mod run` plays it.
+## For modders
 
-To release a version, set it in `mod.toml`, then tag the commit with it (`git tag v1.0.0`) and push the tag: players add
-the repository's URL as a source and install the mod from it, and each new tag is an update.
+The movement is in `src/main.ts` and the dust in `src/wind.ts`, each with its numbers at the top. Found a bug or have an
+idea? [Open an issue](https://github.com/loltour/gust-spin-longshot/issues).
 
-## License
-
-[MIT](LICENSE)
+[MIT licence](https://github.com/loltour/gust-spin-longshot/blob/main/LICENSE)

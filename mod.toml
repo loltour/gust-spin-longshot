@@ -16,7 +16,7 @@ description = "Spin attack as a gust of wind: Link moves fast with the stick whi
 # Its listing (docs/modding/manifest.md#the-mods-listing): files inside the mod, which ship with it.
 icon = "media/icon.png"
 images = ["media/cover.png"]
-# longDescription = "DESCRIPTION.md"                 # Markdown, at most 64 KiB: the mod's page shows it
+longDescription = "README.md"
 
 [[settings]]
 id = "enabled"
