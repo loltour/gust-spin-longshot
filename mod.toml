@@ -12,7 +12,7 @@ requires = []
 # moves Link (state.write): every player in a room runs it
 multiplayer = "all"
 # What the mod does, a sentence or two: cards in the launcher and the mod index show it.
-description = "Spin attack as a gust of wind: Link moves fast with the stick while he does a magic spin."
+description = "Spin attack as a gust of wind: Link moves fast with the stick while he does a magic spin. Needs the magic meter, from the Great Fairy on Death Mountain."
 # Its listing (docs/modding/manifest.md#the-mods-listing): files inside the mod, which ship with it.
 icon = "media/icon.png"
 images = ["media/cover.png"]
@@ -23,7 +23,7 @@ id = "enabled"
 type = "toggle"
 label = "Spin movement"
 default = true
-help = "Link moves with the left stick during a magic spin attack. Off: the spin is the game's own."
+help = "Link moves with the left stick during a magic spin attack, once he has the magic meter. Off: the spin is the game's own."
 
 # main.ts's DISTANCES has a number for each option
 [[settings]]

@@ -5,6 +5,9 @@ field, sword out, with dust and grit whirling up behind him.
 
 ![Link crossing Hyrule Field in one spin attack](https://raw.githubusercontent.com/loltour/gust-spin-longshot/main/media/cover.png)
 
+> **You need magic first.** The mod does nothing until Link has the magic meter, the gift of the Great Fairy at the top of
+> Death Mountain. From then on it works whenever he has magic left.
+
 ## What it does
 
 - **Move while you spin.** In the normal game a spin attack roots Link to the spot. Now he starts with a burst of speed,
@@ -18,8 +21,7 @@ field, sword out, with dust and grit whirling up behind him.
 
 Do a spin attack and hold the left stick in the direction you want to go. Charge it fully to travel further.
 
-It works with **magic** spins, for both child and adult Link. Without the magic meter, or with no magic left, the spin is
-the game's own.
+It works for both child and adult Link. Before you have the magic meter, or with no magic left, the spin is the game's own.
 
 ## Settings
 
