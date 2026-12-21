@@ -5,7 +5,7 @@
 
 import { animation } from "longshot/actors";
 import camera from "longshot/camera";
-import { frame } from "longshot/game";
+import { flags, frame } from "longshot/game";
 import { pad } from "longshot/input";
 import log from "longshot/log";
 import player from "longshot/player";
@@ -17,6 +17,8 @@ import { blow, pickUp } from "./wind.ts";
 // Link's body-slot state in every spin (quick, charged, fully charged), by the game's own name, read in a run: the
 // other way round (Reverse) when the sword is on his other side, as after one attack or three
 const SPINS: readonly (string | null)[] = ["ChargeAttack", "ChargeAttackReverse"];
+// The Gift of Improved Spin, from the Great Fairy at Hyrule Castle: with it his spins are the magic ones
+const GIFT = "IsGet.Item_FairyBless_MP";
 // Only his voice's state tells the fully charged spin from the others
 const FULL_VOICE = "VoiceChargeAttackFull";
 // Seconds his body turns, from his spine's bone in a run; the animation goes on 0.7 s after, where he stands
@@ -100,10 +102,10 @@ async function step(from: Vec3, to: Vec3, dir: { x: number; z: number }): Promis
   player.setPosition(at);
 }
 
-// Read as a spin starts. A spin without magic (no meter yet, or an empty one) is the game's plain one: it stays put
+// Read as a spin starts. Before he has the gift a spin is the game's plain one: it stays put
 function spinScale(): number {
-  const magic = player.magic();
-  return get("enabled") && magic?.acquired && magic.current > 0 ? DISTANCES[get("distance")] ?? 1 : 0;
+  const magic = flags.has(GIFT) && flags.get(GIFT) === 1;
+  return get("enabled") && magic ? DISTANCES[get("distance")] ?? 1 : 0;
 }
 
 function speedAt(time: number, end: number): number {
