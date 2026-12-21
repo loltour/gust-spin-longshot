@@ -1,6 +1,6 @@
 # Gust Spin
 
-A Longshot script mod (`local/gust-spin`): Link moves fast with the left stick while he does a magic spin attack.
+A Longshot script mod (`loltour/gust-spin`): Link moves fast with the left stick while he does a magic spin attack.
 
 ## Settings
 
@@ -28,8 +28,9 @@ the spin's body animations.
 
 `Longshot.exe mod check` checks it as the game would take it (`--types`: with tsgo too), and `mod run` plays it.
 
-To share it, first put your own name as its id's owner if it is still `local` (`id = "yourname/..."`). Then push
-this folder to a git repository and tag each release with its version (`git tag v0.1.0`, then push the tag): players
-add the repository's URL as a source and install the mod from it, and each new tag is an update. Submit a release to
-the Longshot mods index to list it for every player, and `mod pack` makes an `.lsmod`, the mod in one file
-(docs/modding/getting-started.md, step 9; an index of your own: docs/modding/publishing.md).
+To release a version, set it in `mod.toml`, then tag the commit with it (`git tag v1.0.0`) and push the tag: players add
+the repository's URL as a source and install the mod from it, and each new tag is an update.
+
+## License
+
+[MIT](LICENSE)

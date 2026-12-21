@@ -1,7 +1,9 @@
 #:schema https://longshot.magicbean.dev/schemas/mod.schema.json
-id = "local/gust-spin"
+id = "loltour/gust-spin"
 name = "Gust Spin"
-version = "0.1.0"
+version = "1.0.0"
+license = "MIT"
+sourceCode = "https://github.com/loltour/gust-spin-longshot"
 api = "0.1"
 runtime = "js"
 entry = "src/main.ts"
