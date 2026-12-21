@@ -5,8 +5,7 @@ field, sword out, with dust and grit whirling up behind him.
 
 ![Link crossing Hyrule Field in one spin attack](https://raw.githubusercontent.com/loltour/gust-spin-longshot/main/media/cover.png)
 
-> **You need the magic spin first.** The mod does nothing until Link has the **Gift of Improved Spin**, from the Great Fairy
-> at **Hyrule Castle**. Bring bombs, Zelda's Lullaby and 50 rupees.
+> **You need the magic spin first.** The mod does nothing until Link has the **Gift of Improved Spin**.
 
 ## What it does
 
