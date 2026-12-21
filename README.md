@@ -9,6 +9,8 @@ field, sword out, with dust and grit whirling up behind him.
 
 ## What it does
 
+![A fully charged spin, with Link moving and dust whirling up](https://raw.githubusercontent.com/loltour/gust-spin-longshot/main/.github/preview.webp)
+
 - **Move while you spin.** In the normal game a spin attack roots Link to the spot. Now he starts with a burst of speed,
   much faster than he runs, and eases off as the spin ends.
 - **You steer.** He goes where you point the left stick, and faces that way. Leave the stick alone and he spins on the
