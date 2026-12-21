@@ -18,9 +18,13 @@ without magic is left as the game has it. His own controls root him during the s
 for walls, one down for the ground. Tune the constants at the top of `src/main.ts`; `SPINS` has the game's names for
 the spin's body animations.
 
+The spin also whirls up dust and grit, the way his sword turns; what he picks up stays behind him as he moves on.
+The mod draws them itself (`gfx.world`); their numbers are at the top of `src/wind.ts`.
+
 ## Files
 
 - `src/main.ts`: the mod. The game compiles it as it loads it, and reloads it when a file changes.
+- `src/wind.ts`, `fx/`: the wind, and its dust sprite and grit model.
 - `mod.toml`: its id, version, permissions and settings (the game's manifest: docs/modding/manifest.md). Its first
   line, `#:schema`, names the manifest's JSON Schema for your editor (Even Better TOML, taplo; `types/mod.schema.json`
   is a copy of it).

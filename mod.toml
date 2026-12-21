@@ -7,7 +7,7 @@ sourceCode = "https://github.com/loltour/gust-spin-longshot"
 api = "0.1"
 runtime = "js"
 entry = "src/main.ts"
-permissions = ["state.read", "state.write", "actors.read", "actors.write", "input.read"]
+permissions = ["state.read", "state.write", "actors.read", "actors.write", "input.read", "gfx.world"]
 requires = []
 # moves Link (state.write): every player in a room runs it
 multiplayer = "all"

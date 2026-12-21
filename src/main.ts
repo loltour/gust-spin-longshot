@@ -12,6 +12,7 @@ import player from "longshot/player";
 import { get } from "longshot/settings";
 import { ray } from "longshot/world";
 import type { Vec3 } from "longshot";
+import { blow, pickUp } from "./wind.ts";
 
 // Link's body-slot state in every spin (quick, charged, fully charged), by the game's own name, read in a run: the
 // other way round (Reverse) when the sword is on his other side, as after one attack or three
@@ -111,10 +112,12 @@ function speedAt(time: number, end: number): number {
 }
 
 frame.on((f) => {
+  blow(f.dt);
   const link = player.actor();
   const slots = link && animation(link.actor);
   const p = link?.position;
-  if (!p || !SPINS.includes(playing(slots, "body"))) {
+  const body = playing(slots, "body");
+  if (!p || !SPINS.includes(body)) {
     if (spinTime >= 0) {
       spinTime = -1;
       restart(null);
@@ -133,12 +136,15 @@ frame.on((f) => {
   if (!scale || spinTime >= end)
     return;
   const dir = stickDirection();
+  const speed = dir ? speedAt(spinTime, end) : 0;
+  // his sword goes clockwise from above (his yaw falls), the other way in the Reverse spin
+  pickUp(at ?? p, { x: (dir?.x ?? 0) * speed, z: (dir?.z ?? 0) * speed }, body === "ChargeAttack" ? -1 : 1, f.dt);
   if (!dir || f.dt <= 0)
     return;
   // face where he goes (yaw 0 is +z, 90 is +x), even when a wall stops the step
   if (link.rotation)
     link.actor.setRotation({ ...link.rotation, yaw: (Math.atan2(dir.x, dir.z) * 180) / Math.PI });
-  const length = speedAt(spinTime, end) * f.dt;
+  const length = speed * f.dt;
   if (!at || Math.hypot(at.x - p.x, at.z - p.z) > RESYNC + BURST * scale * f.dt * LAG_FRAMES)
     restart(p);
   const from = planned ?? p;
