@@ -116,10 +116,13 @@ function speedAt(time: number, end: number): number {
 frame.on((f) => {
   blow(f.dt);
   const link = player.actor();
-  const slots = link && animation(link.actor);
   const p = link?.position;
+  // The pause menu hides him from the mod: a spin under way waits, and goes on after it
+  if (!link || !p)
+    return;
+  const slots = animation(link.actor);
   const body = playing(slots, "body");
-  if (!p || !SPINS.includes(body)) {
+  if (!SPINS.includes(body)) {
     if (spinTime >= 0) {
       spinTime = -1;
       restart(null);

@@ -40,7 +40,7 @@ type Piece = {
 };
 
 let pieces: Piece[] = [];
-// Shapes of pieces that are gone, unseen until a new piece takes them: making one costs far more than moving it
+// Shapes of pieces that are gone, hidden until a new piece takes them: making one costs far more than moving it
 const spare = new Map<Kind, WorldShape[]>([[DUST, []], [GRIT, []]]);
 let grit: Model | null = null;
 const due = new Map<Kind, number>(); // the part of a piece left over from the last frame
@@ -65,6 +65,7 @@ function add(kind: Kind, at: Vec3, velocity: { x: number; z: number }, way: numb
   let shape = spare.get(kind)?.pop();
   if (shape) {
     shape.moveTo(start);
+    shape.setVisible(true);
     if (kind === GRIT) {
       shape.setScale(scale);
       shape.setStyle({ color });
@@ -100,10 +101,7 @@ export function blow(dt: number): void {
   pieces = pieces.filter((p) => {
     p.age += dt;
     if (p.age >= p.life) {
-      if (p.kind === DUST)
-        p.shape.setStyle({ color: `${p.color}00` });
-      else
-        p.shape.setScale(0.001);
+      p.shape.setVisible(false);
       spare.get(p.kind)?.push(p.shape);
       return false;
     }
