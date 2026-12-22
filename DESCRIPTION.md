@@ -9,7 +9,7 @@
 - **Move while you spin.** In the normal game a spin attack roots Link to the spot. Now he starts with a burst of speed, much faster than he runs, and eases off as the spin ends.
 - **You steer.** He goes where you point the left stick, and faces that way. Leave the stick alone and he spins on the spot.
 - **It kicks up dust.** Dust and grit whirl round with his sword and hang in the air along his path.
-- **It respects the world.** Walls stop him and he follows slopes.
+- **It respects the world.** He slides along walls and follows slopes.
 
 ## How to use it
 

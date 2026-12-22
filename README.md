@@ -16,7 +16,7 @@ field, sword out, with dust and grit whirling up behind him.
 - **You steer.** He goes where you point the left stick, and faces that way. Leave the stick alone and he spins on the
   spot.
 - **It kicks up dust.** Dust and grit whirl round with his sword and hang in the air along his path.
-- **It respects the world.** Walls stop him and he follows slopes.
+- **It respects the world.** He slides along walls and follows slopes.
 
 ## How to use it
 
