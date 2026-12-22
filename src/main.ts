@@ -1,7 +1,8 @@
 // Gust spin: while Link's spin attack plays he moves with the left stick, fast, like a gust of wind: a burst at the
 // start that eases to a cruise, until his body stops turning. His own controls root him and set his velocity every frame,
 // so the mod moves him itself (player.setPosition). That move is not swept, so each step is checked first with rays:
-// one ahead at waist height for walls, one down at the new point for the ground he stands on there.
+// one ahead at waist height for walls, one down at the new point for the ground he stands on there. A wall he meets at
+// an angle he slides along, as he does walking: it is kept as a line his steps may not cross, with a ray to follow it.
 
 import { animation } from "longshot/actors";
 import camera from "longshot/camera";
@@ -11,7 +12,7 @@ import log from "longshot/log";
 import player from "longshot/player";
 import { get } from "longshot/settings";
 import { ray } from "longshot/world";
-import type { Vec3 } from "longshot";
+import type { RayHit, Vec3 } from "longshot";
 import { blow, pickUp } from "./wind.ts";
 
 // Link's body-slot state in every spin (quick, charged, fully charged), by the game's own name, read in a run: the
@@ -37,6 +38,8 @@ const RESYNC = 0.4;
 const LAG_FRAMES = 5;
 const WAIST = 0.8; // m above his feet, for the wall ray
 const RADIUS = 0.4; // m kept from a wall
+const LOOK = 3; // steps ahead a wall is seen: two are under way before a ray's answer can turn him
+const FEEL = 0.3; // m a wall he slides along may fall back before he is off it
 const STEP_UP = 0.6; // m the ground may rise in a step
 const DROP = 1.5; // m it may fall; below that he walks off a ledge and falls himself
 const WALKABLE = 0.6; // the ground's normal.y at its steepest
@@ -49,12 +52,16 @@ let at: Vec3 | null = null; // the last point he was moved to
 // from jittering, so each step starts from the last one's end before that one is known to be clear
 let planned: Vec3 | null = null;
 let chain = 0; // steps of an older chain are dropped
+let walls: Wall[] = []; // what he slides along: one wall, or two in a corner
 
+type Flat = { x: number; z: number };
+// The way a wall faces (level, unit length), and how far along that he must stay
+type Wall = Flat & { min: number };
 type Slots = ReturnType<typeof animation>;
 const playing = (slots: Slots, label: string) => slots?.find((s) => s.label === label)?.name ?? null;
 
 // The left stick as a direction on the ground, along the camera's view; null at rest
-function stickDirection(): { x: number; z: number } | null {
+function stickDirection(): Flat | null {
   const { x: sx, y: sy } = pad.state().left;
   const tilt = Math.hypot(sx, sy);
   const cam = camera.state();
@@ -72,6 +79,7 @@ function stickDirection(): { x: number; z: number } | null {
   return { x: (fx * sy + rx * sx) * k, z: (fz * sy + rz * sx) * k };
 }
 
+const dot = (a: Flat, b: Flat) => a.x * b.x + a.z * b.z;
 const lift = (v: Vec3, dy: number): Vec3 => ({ x: v.x, y: v.y + dy, z: v.z });
 
 // Drops the steps still out; the next starts from `from`
@@ -80,17 +88,46 @@ function restart(from: Vec3 | null): void {
   at = planned = from;
 }
 
-// Moves him from `from` to `to` (dir: the step's unit direction) unless a wall is in the way, onto the ground there
-async function step(from: Vec3, to: Vec3, dir: { x: number; z: number }): Promise<void> {
+function wallAt(hit: RayHit | null): Wall | null {
+  const n = hit?.normal;
+  const size = n ? Math.hypot(n.x, n.z) : 0;
+  if (!hit?.hit || hit.inside || !n || size < 0.1)
+    return null;
+  const out = { x: n.x / size, z: n.z / size };
+  return { ...out, min: dot(out, hit.position) + RADIUS };
+}
+
+// `to`, moved out of the walls he slides along; `from` in a corner too tight for that
+function clear(from: Vec3, to: Vec3): Vec3 {
+  let p = to;
+  for (const w of walls) {
+    const depth = Math.max(w.min - dot(w, p), 0);
+    p = { x: p.x + w.x * depth, y: p.y, z: p.z + w.z * depth };
+  }
+  return walls.every((w) => dot(w, p) > w.min - 0.01) ? p : from;
+}
+
+// Moves him from `from` to `to` unless a wall is in the way, onto the ground there
+async function step(from: Vec3, to: Vec3): Promise<void> {
   const mine = chain;
-  const ahead = { x: to.x + dir.x * RADIUS, y: to.y, z: to.z + dir.z * RADIUS };
-  const [wall, ground] = await Promise.all([
+  const length = Math.hypot(to.x - from.x, to.z - from.z);
+  const far = (length * LOOK + RADIUS) / length;
+  const ahead = { x: from.x + (to.x - from.x) * far, y: to.y, z: from.z + (to.z - from.z) * far };
+  const [front, ground, ...sides] = await Promise.all([
     ray(lift(from, WAIST), lift(ahead, WAIST), { characters: false }),
     ray(lift(to, STEP_UP), lift(to, -DROP), { characters: false }),
+    ...walls.map((w) => {
+      const reach = dot(w, to) - w.min + RADIUS + FEEL;
+      return ray(lift(to, WAIST), { x: to.x - w.x * reach, y: to.y + WAIST, z: to.z - w.z * reach }, { characters: false });
+    }),
   ]);
   if (mine !== chain)
     return;
-  const blocked = !wall || !ground || wall.hit
+  const met = wallAt(front);
+  const beside = sides.map(wallAt).filter((w) => w !== null);
+  // the wall ahead, and one beside him that is not that same wall
+  walls = met ? [...beside.filter((w) => dot(w, met) < 0.95).slice(0, 1), met] : beside;
+  const blocked = !front || !ground || (front.hit && front.distance < length + RADIUS)
     || (ground.hit && (ground.inside || (ground.normal?.y ?? 0) < WALKABLE));
   if (blocked) {
     restart(at);
@@ -113,6 +150,20 @@ function speedAt(time: number, end: number): number {
   return cruise * scale * Math.min((end - time) / BRAKE, 1);
 }
 
+// Plans his next step, at `speed` along `dir` or what the walls leave of it, from where the last one ends; gives that
+function advance(dir: Flat, speed: number, dt: number, p: Vec3): Vec3 {
+  if (!at || Math.hypot(at.x - p.x, at.z - p.z) > RESYNC + BURST * scale * dt * LAG_FRAMES)
+    restart(p);
+  const length = speed * dt;
+  const from = planned ?? p;
+  const to = clear(from, { x: from.x + dir.x * length, y: from.y, z: from.z + dir.z * length });
+  if (Math.hypot(to.x - from.x, to.z - from.z) > 0.001) {
+    planned = to;
+    step(from, to).catch((e) => log.warn(`step: ${e instanceof Error ? e.message : String(e)}`));
+  }
+  return from;
+}
+
 frame.on((f) => {
   blow(f.dt);
   const link = player.actor();
@@ -125,6 +176,7 @@ frame.on((f) => {
   if (!SPINS.includes(body)) {
     if (spinTime >= 0) {
       spinTime = -1;
+      walls = [];
       restart(null);
     }
     return;
@@ -141,19 +193,12 @@ frame.on((f) => {
   if (!scale || spinTime >= end)
     return;
   const dir = stickDirection();
-  const speed = dir ? speedAt(spinTime, end) : 0;
+  const from = dir ? advance(dir, speedAt(spinTime, end), f.dt, p) : null;
   // his sword goes clockwise from above (his yaw falls), the other way in the Reverse spin
-  pickUp(at ?? p, { x: (dir?.x ?? 0) * speed, z: (dir?.z ?? 0) * speed }, body === "ChargeAttack" ? -1 : 1, f.dt);
-  if (!dir || f.dt <= 0)
-    return;
-  // face where he goes (yaw 0 is +z, 90 is +x), even when a wall stops the step
-  if (link.rotation)
+  const pace = from && planned && f.dt > 0 ? 1 / f.dt : 0;
+  const wind = { x: ((planned?.x ?? 0) - (from?.x ?? 0)) * pace, z: ((planned?.z ?? 0) - (from?.z ?? 0)) * pace };
+  pickUp(at ?? p, wind, body === "ChargeAttack" ? -1 : 1, f.dt);
+  // face where the stick points (yaw 0 is +z, 90 is +x), even when a wall stops or turns the step
+  if (dir && link.rotation)
     link.actor.setRotation({ ...link.rotation, yaw: (Math.atan2(dir.x, dir.z) * 180) / Math.PI });
-  const length = speed * f.dt;
-  if (!at || Math.hypot(at.x - p.x, at.z - p.z) > RESYNC + BURST * scale * f.dt * LAG_FRAMES)
-    restart(p);
-  const from = planned ?? p;
-  const to = { x: from.x + dir.x * length, y: from.y, z: from.z + dir.z * length };
-  planned = to;
-  step(from, to, dir).catch((e) => log.warn(`step: ${e instanceof Error ? e.message : String(e)}`));
 });
