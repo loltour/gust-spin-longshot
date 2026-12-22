@@ -16,7 +16,7 @@ description = "Turns Link's magic spin attack into a gust of wind. Steer with th
 # Its listing (docs/modding/manifest.md#the-mods-listing): files inside the mod, which ship with it.
 icon = "media/icon.png"
 images = ["media/cover.png"]
-longDescription = "README.md"
+longDescription = "DESCRIPTION.md"
 
 [[settings]]
 id = "enabled"
